@@ -3,8 +3,8 @@ $( window ).load(function() {
     // this stores the field where drag&drop uploads where started
     var activefield;
 
-    // find all image fields and edit them
-    $('li.Inputfield.InputfieldImage, li.Inputfield.InputfieldFile').each(function() {
+    // find all image fields and edit them (except fields with hidden sort buttons)
+    $('li.Inputfield.InputfieldImage, li.Inputfield.InputfieldFile').not('.InputfieldFileSortHidden').each(function() {
         var field = $(this);
         field.find('i.toggle-icon').parent()
             .append('<a class="InputfieldFileSort HideIfEmpty" href="#"><i class="fa fa-sort-alpha-desc"></i></a>')
