@@ -18,7 +18,7 @@ class InputfieldFileSort extends WireData implements Module {
 
         return array(
             'title' => 'InputfieldFileSort',
-            'version' => 100,
+            'version' => 101,
             'summary' => 'Sort Files of an InputfieldFile via Javascript',
             'href' => 'https://processwire.com/talk/topic/13064-inputfieldfile-image-sorting-autosorting/',
             'singular' => true,
@@ -44,6 +44,7 @@ class InputfieldFileSort extends WireData implements Module {
         // add autosort config to field edit screen
         $this->addHookAfter('InputfieldFile::getConfigInputfields', $this, 'hookConfig');
         $this->addHookProperty("InputfieldFile::autosort", $this, "addProperty");
+        $this->addHookProperty("InputfieldFile::hideSortButtons", $this, "addProperty");
 
         // adjust field markup
         $this->addHookBefore('InputfieldFile::render', $this, 'hookFieldMarkup');
@@ -91,6 +92,16 @@ class InputfieldFileSort extends WireData implements Module {
         $f->collapsed = true;
 
         $fields->add($f);
+
+        $f = $modules->InputfieldCheckbox;
+        $f->attr('name', 'hideSortButtons');
+        $f->label = $this->_('Hide sort buttons');
+        $f->description = $this->_('Hide the A-Z / Z-A buttons for this field, e.g. when the order of the files is set manually.');
+        $f->icon = "fa-sort-alpha-asc";
+        $f->attr('checked', $field->hideSortButtons ? 'checked' : '');
+        $f->collapsed = Inputfield::collapsedBlank;
+
+        $fields->add($f);
     }
 
     /**
@@ -99,6 +110,7 @@ class InputfieldFileSort extends WireData implements Module {
     public function hookFieldMarkup(HookEvent $event){
         $field = $event->object;
         $field->addClass('autosort-'.$field->autosort);
+        if($field->hideSortButtons) $field->addClass('InputfieldFileSortHidden', 'wrapClass');
         $event->return = $field;
     }
 }
